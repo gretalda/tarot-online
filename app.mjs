@@ -1,3 +1,4 @@
+import {initExtras,attachJournalSave} from './extras.mjs?v=4.1.0';
 import {shuffle,readSpread,restoreDaily,localDay} from './engine.mjs?v=4.0.0';
 const data=JSON.parse(document.querySelector('#site-data').textContent);
 const $=s=>document.querySelector(s); const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -9,7 +10,7 @@ if(data.metrikaId){if(storage.get('tarot-consent')==='yes')enableAnalytics();els
 $('#accept-analytics')?.addEventListener('click',()=>{storage.set('tarot-consent','yes');$('#consent').hidden=true;enableAnalytics()});
 $('#reject-analytics')?.addEventListener('click',()=>{storage.set('tarot-consent','no');$('#consent').hidden=true});
 $('#privacy-settings')?.addEventListener('click',()=>{$('#consent').hidden=false});
-$('#clear-local')?.addEventListener('click',()=>{storage.remove('tarot-day');storage.set('tarot-consent','no');location.reload()});
+$('#clear-local')?.addEventListener('click',()=>{storage.remove('tarot-day');storage.remove('tarot-three-day');storage.remove('tarot-journal-v1');storage.set('tarot-consent','no');location.reload()});
 if(data.spread){
  const spread=data.spread;let deck=[],selected=[],started=false,used=new Set();
  const board=$('#board'),pick=$('#deck'),status=$('#status'),results=$('#results'),start=$('#start'),reset=$('#reset');
@@ -28,7 +29,7 @@ if(data.spread){
   }
   results.innerHTML+=`<section class="reading-section attention"><h2>На что обратить внимание</h2><p>${esc(reading.attention)}</p></section>`;
   if(spread.id!=='advice')results.innerHTML+=`<section class="reading-section advice"><h2>Совет по раскладу</h2><p>${esc(reading.advice)}</p></section>`;
-  results.hidden=false;reset.hidden=spread.id==='day';if(!restored){event('spread_complete');results.focus({preventScroll:true});results.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}
+  attachJournalSave(results,selected,spread.title,results.innerText);results.hidden=false;reset.hidden=spread.id==='day';if(!restored){event('spread_complete');results.focus({preventScroll:true});results.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});}
  }
  function begin(){deck=shuffle(data.cards);selected=[];used.clear();started=true;results.hidden=true;start.hidden=true;reset.hidden=true;pick.hidden=false;board.hidden=false;$('#deck-hint').hidden=false;drawBoard();status.textContent=`Выберите ${spread.positions.length} ${spread.positions.length===1?'карту':spread.positions.length<5?'карты':'карт'}. Выбрано: 0.`;pick.innerHTML=deck.map((_,i)=>`<button class="card-pick" aria-label="Выбрать карту ${i+1}" data-pick="${i}"><img src="/assets/cards/back.svg" alt="" width="220" height="360"></button>`).join('');event('spread_start');pick.querySelector('button')?.focus({preventScroll:true});pick.scrollIntoView({block:'nearest'});}
  pick.addEventListener('click',e=>{const btn=e.target.closest('[data-pick]');if(!btn||!started||selected.length>=spread.positions.length)return;const i=Number(btn.dataset.pick);if(used.has(i))return;used.add(i);selected.push(deck[i]);btn.disabled=true;drawBoard();status.textContent=`Выбрано ${selected.length} из ${spread.positions.length}. Далее: ${spread.positions[selected.length]||'готово'}.`;if(selected.length===spread.positions.length){if(spread.id==='day'){const saved=storage.set('tarot-day',JSON.stringify({day:localDay(),id:selected[0].id,reversed:selected[0].reversed}));if(!saved)$('#storage-notice').hidden=false;}complete();}else{const remaining=[...pick.querySelectorAll('button:not(:disabled)')];(remaining.find(x=>Number(x.dataset.pick)>i)||remaining[0])?.focus({preventScroll:true});}});
@@ -38,3 +39,5 @@ if(data.spread){
 }
 const search=$('#card-search'),suit=$('#suit-filter');function filterCards(){let n=0;document.querySelectorAll('[data-card]').forEach(el=>{const show=el.dataset.name.toLowerCase().replaceAll('ё','е').includes(search.value.trim().toLowerCase().replaceAll('ё','е'))&&(!suit.value||el.dataset.suit===suit.value);el.hidden=!show;if(show)n++;});$('#catalog-count').textContent=`Найдено карт: ${n}`;$('#no-cards').hidden=n>0;}search?.addEventListener('input',filterCards);suit?.addEventListener('change',filterCards);
 document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(x=>{x.classList.toggle('active',x===btn);x.setAttribute('aria-pressed',String(x===btn))});document.querySelectorAll('[data-category]').forEach(el=>el.hidden=btn.dataset.filter!=='Все'&&el.dataset.category!==btn.dataset.filter)}));
+
+initExtras(data);
