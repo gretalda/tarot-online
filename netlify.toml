@@ -1,0 +1,17 @@
+# Build on Netlify Free. No paid add-ons or functions required.
+[build]
+  command = "env -u SITE_URL -u RENDER_EXTERNAL_URL -u METRIKA_ID npm test && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[context.production]
+  command = "env -u SITE_URL -u RENDER_EXTERNAL_URL -u METRIKA_ID npm test && SITE_URL=\"$URL\" npm run build"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
