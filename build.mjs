@@ -50,7 +50,9 @@ const relatedSpreads=s=>{
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const origin=(process.env.SITE_URL||process.env.RENDER_EXTERNAL_URL||'').replace(/\/$/,'');if(origin&&!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(origin))throw new Error('SITE_URL must be an HTTPS origin');
-const id=process.env.METRIKA_ID||'';if(id&&!/^\d+$/.test(id))throw new Error('METRIKA_ID must be numeric');
+// Cloudflare production for the existing public site. An explicit METRIKA_ID (including empty) overrides this default.
+const isTarotPagesProduction=process.env.CF_PAGES==='1'&&process.env.CF_PAGES_BRANCH==='main'&&origin==='https://tarot-online-85c.pages.dev';
+const id=process.env.METRIKA_ID ?? (isTarotPagesProduction?'114179510':'');if(id&&!/^\d+$/.test(id))throw new Error('METRIKA_ID must be numeric');
 
 const token=process.env.WEBMASTER_TOKEN||'';if(token&&!/^[a-z0-9_-]+$/i.test(token))throw new Error('Invalid token');
 for(const s of spreads)for(const suffix of ['','-480']){
