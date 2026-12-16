@@ -7,7 +7,7 @@ function enableAnalytics(){if(analyticsLoaded||!data.metrikaId)return;analyticsL
 function event(name){if(data.metrikaId&&storage.get('tarot-consent')==='yes'&&window.ym)window.ym(data.metrikaId,'reachGoal',name,{spread:data.spread?.id});}
 if(data.metrikaId){if(storage.get('tarot-consent')==='yes')enableAnalytics();else if(!storage.get('tarot-consent'))$('#consent').hidden=false;}
 $('#accept-analytics')?.addEventListener('click',()=>{storage.set('tarot-consent','yes');$('#consent').hidden=true;enableAnalytics()});
-$('#reject-analytics')?.addEventListener('click',()=>{storage.set('tarot-consent','no');$('#consent').hidden=true});
+$('#reject-analytics')?.addEventListener('click',()=>{storage.set('tarot-consent','no');$('#consent').hidden=true;if(analyticsLoaded)location.reload()});
 $('#privacy-settings')?.addEventListener('click',()=>{$('#consent').hidden=false});
 $('#clear-local')?.addEventListener('click',()=>{storage.remove('tarot-day');storage.set('tarot-consent','no');location.reload()});
 if(data.spread){
